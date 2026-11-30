@@ -1,0 +1,12 @@
+about
+admin
+backup
+secret
+panel
+index
+users
+html
+css
+login
+password
+file
