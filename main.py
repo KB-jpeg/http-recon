@@ -24,11 +24,26 @@ def enumeration(wordlist):
                 if r.status_code not in (404, 408, 301):
                     print(f"Response {r.status_code} \t {url}/{element}{word}{file_type} \t {r.headers["Content-Length"]} bytes")
                     found[f"{element}{word}{file_type}"] = r.headers
+                    if file_type in (".txt", ".html", ".css", ".js"):
+                        found[f"{element}{word}{file_type}"]["Content"] = r.text
+                    else:
+                        found[f"{element}{word}{file_type}"]["Content"] = r.content
                 elif r.status_code == 301:
                     queue.append(f"{element}{word}/")
     return found
 
+
+def search_content(pages, phrase=None):
+    for item in pages:
+        if phrase:
+            for i, line in enumerate(pages[item]["Content"].splitlines()):
+                if phrase.lower() in line.lower():
+                    print(f"Word \"{phrase}\" found in line {i+1} of {item}")
+
+
 found = enumeration(wordlist_file)
 
-print(100*"=", 2*"\n", found)
-
+search_content(found, "button")
+search_content(found, "script")
+search_content(found, "login")
+search_content(found, "password")
