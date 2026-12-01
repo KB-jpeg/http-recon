@@ -1,4 +1,5 @@
 import requests
+import graphviz
 
 url = "http://127.0.0.1:8000"
 with open("wordlist.txt") as f:
@@ -32,6 +33,14 @@ def enumeration(wordlist):
                     queue.append(f"{element}{word}/")
     return found
 
+def dir_layout_image(pages):
+    dot = graphviz.Digraph()
+    for item in pages:
+        items_list = ["root"] + item.split("/")
+        for i in range(1, len(items_list)):
+            dot.node("/".join(items_list[:i+1]), label=items_list[i])
+            dot.edge("/".join(items_list[:i]), "/".join(items_list[:i+1]))
+    dot.render('my_tree', format='png', cleanup=True)
 
 def search_content(pages, phrase=None):
     for item in pages:
@@ -43,7 +52,5 @@ def search_content(pages, phrase=None):
 
 found = enumeration(wordlist_file)
 
-search_content(found, "button")
 search_content(found, "script")
-search_content(found, "login")
-search_content(found, "password")
+dir_layout_image(found)
